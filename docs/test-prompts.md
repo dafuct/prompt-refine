@@ -35,6 +35,20 @@ function getDiscount(user, total) {
 
 **agent:** `додай healthcheck ендпоінт у цей сервіс`
 
+**sql** — вставити без пояснень:
+```
+SELECT * FROM orders WHERE customer_id = 5 ORDER BY created_at DESC;
+```
+**sql (EXPLAIN-план):** `оптимізуй` + вставлений `EXPLAIN ANALYZE` вивід
+
+**regex:** `напиши регулярку, що матчить український номер +380XXXXXXXXX`
+
+**regex (пояснити наявний):** `що робить ця регулярка: ^(?=.*[A-Z]).{8,}$`
+
+**commit-msg:** `напиши коміт` + вставлений diff
+
+**commit-msg (опис змін словами):** `коміт: додав кеш на ендпоінт /users, TTL 60с`
+
 ## Контрольна група (рефайн НЕ має погіршити чи змінити зміст)
 
 1. `2+2?`

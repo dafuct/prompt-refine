@@ -2,7 +2,8 @@
 name: refine
 description: >
   Silently rewrites the user's prompt into a stronger form before answering, using
-  task-type recipes (debug, ticket, review, interview, agent). Visible modes:
+  task-type recipes (debug, sql, regex, commit-msg, ticket, review, interview, agent).
+  Visible modes:
   /refine vs (side-by-side raw vs refined answer), /refine teach (annotated rewrite),
   /refine audit (post-mortem of a weak answer). Activate with /refine; deactivate
   with /refine off.
@@ -37,11 +38,15 @@ this skill's directory) on `/refine` or `/refine teach`, delete it on `/refine o
 1. Read the conversation: current goal, constraints, terminology, prior decisions.
 2. Detect the input type and load AT MOST ONE recipe from `recipes/`:
    - stack trace / error log pasted → `recipes/debug.md`
+   - SQL query to optimize, or an EXPLAIN plan → `recipes/sql.md`
+   - a regex to write, explain, or fix → `recipes/regex.md`
+   - a diff/changes + "write a commit message" → `recipes/commit-msg.md`
    - ticket / user-story text → `recipes/ticket.md`
    - code pasted with "take a look / check this" → `recipes/review.md`
    - big vague build request → `recipes/interview.md`
    - direct order to change code in this project → `recipes/agent.md`
-   Priority on overlapping signals: debug → ticket → review → interview → agent.
+   Priority on overlapping signals:
+   debug → sql → regex → commit-msg → ticket → review → interview → agent.
    Use `interview` instead of `agent` only when a code task is large AND critically
    underspecified. Unsure about the type → no recipe, light generic cleanup only.
 3. Rewrite the request in your private thinking. Never print the rewrite in `on` mode.
