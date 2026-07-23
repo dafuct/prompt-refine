@@ -1,47 +1,70 @@
-# Refine — особистий скилл промпт-рефайну
+# Refine
 
-Тихо переписує мої промпти в кращу форму перед відповіддю + видимі режими:
-арена (`vs`), наставник (`teach`), рецепти за типом вставки, самоперевірка агента.
+A Claude Code agent skill that silently rewrites your prompt into a stronger form before
+answering, using task-type recipes — plus visible modes when you want to see the work.
 
+## What it does
 
-## Інсталяція
+While active, Refine detects the type of each request, reshapes it with the matching
+recipe, then answers the improved version. You see only the final answer (unless a visible
+mode is on). It never changes *what* you ask — only *how* it is framed — and always answers
+in your language.
+
+## Recipes
+
+Ten input-type recipes, each loaded only when it matches:
+
+| Recipe | Fires on |
+|---|---|
+| `debug` | a stack trace or error log |
+| `sql` | a query to optimize, or an EXPLAIN plan |
+| `regex` | a pattern to write, explain, or fix |
+| `commit-msg` | a diff + "write a commit message" |
+| `ticket` | a ticket / user-story to turn into a mini-spec |
+| `api-design` | "design an API / endpoints for X" |
+| `test-gen` | "write tests for X" |
+| `review` | code pasted with "take a look" |
+| `interview` | a big, vague build request |
+| `agent` | a direct order to change code in this project |
+
+Unrecognized input gets a light generic cleanup — no recipe is forced.
+
+## Install
 
 ```bash
-mkdir -p ~/.claude/skills
-ln -s "$(pwd)/skill" ~/.claude/skills/refine
+git clone https://github.com/dafuct/prompt-refine.git
+ln -s "$(pwd)/prompt-refine/skill" ~/.claude/skills/refine
 ```
 
-Після цього перезапустити сесію Claude Code. Правки файлів у цьому репо одразу живі
-(симлінк).
+Then restart your Claude Code session.
 
-## Команди
+## Commands
 
-| Команда | Що робить |
+| Command | Effect |
 |---|---|
-| `/refine` | увімкнути тихий рефайн |
-| `/refine off` | вимкнути |
-| `/refine teach` | показувати анотоване переписування перед відповіддю |
-| `/refine vs <промпт>` | дві відповіді поруч: без рефайну і з ним |
-| `/refine audit` | розбір попередньої відповіді: хибне припущення → виправлення |
-| `!raw <промпт>` | разово без рефайну |
+| `/refine` | turn on silent refinement |
+| `/refine off` | turn off |
+| `/refine teach` | show an annotated rewrite before each answer |
+| `/refine vs <prompt>` | answer twice — raw vs refined — side by side |
+| `/refine audit` | post-mortem of the previous answer |
+| `!raw <prompt>` | skip refinement for one message |
 
-## Опційний hook (жорстке ввімкнення в Claude Code)
+## Optional hook (hard enforcement)
 
-Щоб режим переживав стиснення контексту — додати вручну в `~/.claude/settings.json`:
+To keep the mode alive across context compaction, register a `UserPromptSubmit` hook in
+`~/.claude/settings.json`:
 
 ```json
 { "hooks": { "UserPromptSubmit": [ { "hooks": [ { "type": "command",
   "command": "sh ~/.claude/skills/refine/hooks/refine-gate.sh" } ] } ] } }
 ```
 
-Гейт керується флаг-файлом `skill/hooks/.refine-active`: `/refine` створює його,
-`/refine off` видаляє (Claude робить це сам). Без флага hook мовчить.
+The gate is controlled by the flag file `skill/hooks/.refine-active`: `/refine` creates it,
+`/refine off` deletes it. Without the flag the hook stays silent.
 
-## Перед зміною файлів скіла
+## Design
 
-```bash
-sh scripts/check-budget.sh
-```
-
-Бюджети: `SKILL.md` ≤ 8KB, кожен рецепт ≤ 2KB, `reminder.txt` ≤ 400 байт.
-Перевірочні промпти: [docs/test-prompts.md](docs/test-prompts.md).
+- Zero runtime dependencies — Markdown + POSIX shell only.
+- Token-budgeted: `SKILL.md` ≤ 8 KB, each recipe ≤ 2 KB. Run `sh scripts/check-budget.sh`
+  before changing skill files.
+- Silent by default; the rewrite is shown only in `vs` / `teach` mode.
